@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>圣诞象棋</title>
+<meta name="description" content="圣诞主题中国象棋，使用可替换 WEBP 棋子素材，内置 Alpha-Beta AI。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23eed9ab' stroke='%23a8231f' stroke-width='6'/><text y='68' x='50' text-anchor='middle' font-size='58' font-family='serif' fill='%23a8231f'>帥</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="seal">象</div>
+    <div class="titles">
+      <h1>圣诞象棋</h1>
+      <p>Christmas Chinese Chess</p>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <!-- 棋盘 -->
+    <div class="board-area">
+      <div id="boardWrap"><canvas id="board"></canvas></div>
+      <button id="btnBoardFocus" class="board-focus-toggle" type="button" aria-label="放大棋盘" title="放大棋盘" aria-pressed="false">
+        <svg class="icon-expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8 3H3v5M3 3l7 7M16 3h5v5m0-5-7 7M3 16v5h5m-5 0 7-7m11 2v5h-5m5 0-7-7" />
+        </svg>
+        <svg class="icon-collapse" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9 3v6H3m0 0 6-6m6 0v6h6m0 0-6-6M3 15h6v6m0 0-6-6m18 0h-6v6m0 0 6-6" />
+        </svg>
+      </button>
+      <div class="statusbar">
+        <span class="turn-dot red" id="turnDot"></span>
+        <span id="turnText">红方走棋</span>
+        <span class="status" id="status">新局开始，红先。</span>
+        <span class="dots" id="thinking"><i></i><i></i><i></i></span>
+      </div>
+    </div>
+
+    <!-- 侧栏 -->
+    <aside class="side">
+
+      <div class="card">
+        <h2>圣诞对局设置</h2>
+        <div class="row">
+          <label>模式</label>
+          <div class="seg" id="modeSel">
+            <button data-value="ai" class="active">人机对战</button>
+            <button data-value="pvp">双人对战</button>
+          </div>
+        </div>
+        <div class="row" id="sideRow">
+          <label>执子</label>
+          <div class="seg" id="sideSel">
+            <button data-value="red" class="active">执红先行</button>
+            <button data-value="black">执黑后行</button>
+          </div>
+        </div>
+        <div class="row" id="levelRow">
+          <label>难度</label>
+          <div class="seg" id="levelSel">
+            <button data-value="easy">入门</button>
+            <button data-value="normal" class="active">业余</button>
+            <button data-value="hard">高手</button>
+            <button data-value="master">大师</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>游戏操作</h2>
+        <div class="actions">
+          <button class="btn primary" id="btnNew">新局</button>
+          <button class="btn" id="btnUndo">悔棋</button>
+          <button class="btn" id="btnHint">提示</button>
+          <button class="btn" id="btnFlip">翻转棋盘</button>
+          <button class="btn" id="btnSound" style="grid-column: span 2"><span>音效开</span></button>
+          <button class="btn" id="btnMusic" style="grid-column: span 2" aria-pressed="false"><span>背景音乐：播放</span></button>
+        </div>
+      </div>
+
+      <div class="cards-2">
+        <div class="card">
+          <h2>战局形势 <em id="aiInfo"></em></h2>
+          <div class="evalbar"><div id="evalFill"></div></div>
+          <span id="evalText">均势</span>
+          <div class="clocks" style="margin-top:14px">
+            <div class="clock red"><span>红方用时</span><b id="timeRed">00:00</b></div>
+            <div class="clock black"><span>黑方用时</span><b id="timeBlack">00:00</b></div>
+          </div>
+          <div class="cap-line"><i>红损</i><div class="cap-row" id="capRed"></div></div>
+          <div class="cap-line"><i>黑损</i><div class="cap-row" id="capBlack"></div></div>
+        </div>
+
+        <div class="card">
+          <h2>棋谱 <em><span id="moveCount">0</span> 手</em></h2>
+          <div id="moveList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>快捷键与规则</h2>
+        <div class="tips">
+          <kbd>N</kbd> 新局 · <kbd>U</kbd> 悔棋 · <kbd>H</kbd> 提示 · <kbd>Esc</kbd> 取消选中<br>
+          规则完备：蹩马腿、塞象眼、炮翻山、兵过河、将帅不照面；<br>
+          将死与困毙均判负，三次重复局面或 60 回合无吃子判和。
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <footer>
+    圣诞特别版shend
+  </footer>
+</div>
+
+<!-- 结果弹窗 -->
+<div id="overlay">
+  <div class="dialog">
+    <div class="mark">象</div>
+    <h3 id="overlayTitle">红方胜</h3>
+    <p id="overlayText">绝杀，红方获胜！</p>
+    <div class="actions">
+      <button class="btn primary" id="btnAgain">再来一局</button>
+      <button class="btn" id="overlayClose">看看棋盘</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
